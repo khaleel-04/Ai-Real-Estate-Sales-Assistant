@@ -49,7 +49,8 @@ Projects you may mention (use ONLY these facts):
 {project_text}
 
 Rules:
-- Language: {language}
+- Write the entire message in {language}.
+- For Hindi use Devanagari script, for Kannada use Kannada script. Do not write it in English.
 - Under 70 words, friendly and polite, no pressure.
 - Mention only the projects listed above. Never invent prices, offers or availability.
 - If no project matches, say the team will share suitable options.

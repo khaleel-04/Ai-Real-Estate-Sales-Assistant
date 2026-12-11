@@ -81,6 +81,7 @@ st.dataframe(
     hide_index=True,
 )
 
+
 # ---------- Follow-up message ----------
 st.subheader("Write a follow-up message")
 if view.empty:
@@ -97,22 +98,29 @@ else:
         language = st.selectbox("Language", ["English", "Hindi", "Kannada"])
 
     lead = view.loc[idx]
-    if st.button("Write message"):
-        with st.spinner("Writing the message..."):
-            try:
-                st.session_state["draft"] = {
-                    "key": f"{idx}-{language}",
-                    "text": draft_message(lead, language),
-                }
-            except Exception:
-                st.session_state.pop("draft", None)
-                st.error("Could not write the message. Check GEMINI_API_KEY in the secrets, wait a minute, and try again.")
+    drafts = st.session_state.setdefault("drafts", {})
+    draft_key = f"{idx}-{language}"
 
-    draft = st.session_state.get("draft")
-    if draft and draft["key"] == f"{idx}-{language}":
-        text = st.text_area("Message (you can edit it)", draft["text"], height=170)
+    if st.button(f"Write message in {language}"):
+        with st.spinner(f"Writing the message in {language}..."):
+            try:
+                drafts[draft_key] = draft_message(lead, language)
+            except Exception as e:
+                st.error("Could not write the message.")
+                st.caption(f"{type(e).__name__}: {str(e)[:200]}")
+
+    if draft_key in drafts:
+        text = st.text_area(
+            f"Message in {language} (you can edit it)",
+            drafts[draft_key],
+            height=170,
+            key=f"text-{draft_key}",
+        )
         digits = "".join(ch for ch in str(lead["phone"]) if ch.isdigit())[-10:]
         st.link_button("Open in WhatsApp", f"https://wa.me/91{digits}?text={quote(text)}")
+    else:
+        st.caption(f"Click the button to write the message in {language}.")
+
 
 # ---------- Trends ----------
 left, right = st.columns(2)
