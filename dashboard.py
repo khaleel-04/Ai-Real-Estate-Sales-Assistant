@@ -1,13 +1,23 @@
 import os
+from urllib.parse import quote
 
 import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
+from followup import draft_message
 from scoring import LABEL_HIGH, LABEL_LOW, LABEL_MID, score_leads
 
 load_dotenv()
 st.set_page_config(page_title="Lead dashboard", page_icon="📋", layout="wide")
+
+
+def get_key(name):
+    try:
+        return st.secrets[name]
+    except Exception:
+        return os.getenv(name)
+
 
 st.markdown(
     """
@@ -23,9 +33,9 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', 'Segoe UI', sans-serif; color: 
 )
 
 # ---------- Password gate ----------
-password = os.getenv("DASHBOARD_PASSWORD")
+password = get_key("DASHBOARD_PASSWORD")
 if not password:
-    st.error("Add DASHBOARD_PASSWORD to your .env file, then restart the dashboard.")
+    st.error("Add DASHBOARD_PASSWORD to your secrets, then restart the dashboard.")
     st.stop()
 
 if not st.session_state.get("ok"):
@@ -69,8 +79,40 @@ view = view.rename(columns={"label": "priority", "why": "reason"})
 st.dataframe(
     view[["priority", "score", "name", "phone", "area", "bhk", "budget_lakh", "timeline", "reason"]],
     hide_index=True,
-    width="stretch",
 )
+
+# ---------- Follow-up message ----------
+st.subheader("Write a follow-up message")
+if view.empty:
+    st.write("No leads in this group yet.")
+else:
+    pick, lang = st.columns([3, 1])
+    with pick:
+        idx = st.selectbox(
+            "Lead",
+            list(view.index),
+            format_func=lambda i: f"{view.loc[i, 'name']}  |  {view.loc[i, 'area']}  |  {view.loc[i, 'priority']} priority",
+        )
+    with lang:
+        language = st.selectbox("Language", ["English", "Hindi", "Kannada"])
+
+    lead = view.loc[idx]
+    if st.button("Write message"):
+        with st.spinner("Writing the message..."):
+            try:
+                st.session_state["draft"] = {
+                    "key": f"{idx}-{language}",
+                    "text": draft_message(lead, language),
+                }
+            except Exception:
+                st.session_state.pop("draft", None)
+                st.error("Could not write the message. Check GEMINI_API_KEY in the secrets, wait a minute, and try again.")
+
+    draft = st.session_state.get("draft")
+    if draft and draft["key"] == f"{idx}-{language}":
+        text = st.text_area("Message (you can edit it)", draft["text"], height=170)
+        digits = "".join(ch for ch in str(lead["phone"]) if ch.isdigit())[-10:]
+        st.link_button("Open in WhatsApp", f"https://wa.me/91{digits}?text={quote(text)}")
 
 # ---------- Trends ----------
 left, right = st.columns(2)
