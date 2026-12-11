@@ -1,4 +1,5 @@
 import os
+from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 from dotenv import load_dotenv
@@ -18,6 +19,16 @@ def get_key(name):
         return os.getenv(name)
 
 
+def greeting(language):
+    ist_hour = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).hour
+    morning = 5 <= ist_hour < 12
+    if language == "Hindi":
+        return "सुप्रभात" if morning else "स्वागत है"
+    if language == "Kannada":
+        return "ಶುಭೋದಯ" if morning else "ಸ್ವಾಗತ"
+    return "Hi"
+
+
 def matching_projects(area, budget_lakh, limit=2):
     found = projects[
         (projects["area"] == area) & (projects["price_min_lakh"] <= float(budget_lakh))
@@ -29,6 +40,7 @@ def draft_message(lead, language="English"):
     client = genai.Client(api_key=get_key("GEMINI_API_KEY"))
     first_name = str(lead["name"]).split()[0]
     matches = matching_projects(lead["area"], lead["budget_lakh"])
+    greet = greeting(language)
 
     if matches.empty:
         project_text = "No project matches this area and budget exactly."
@@ -51,6 +63,9 @@ Projects you may mention (use ONLY these facts):
 Rules:
 - Write the entire message in {language}.
 - For Hindi use Devanagari script, for Kannada use Kannada script. Do not write it in English.
+- Start the message exactly with the greeting "{greet}" followed by the buyer's first name
+  (write the name in the script of {language}), then a comma.
+- Never use Namaste, Namaskara, Assalamu alaikum or any other greeting than the one above.
 - Under 70 words, friendly and polite, no pressure.
 - Mention only the projects listed above. Never invent prices, offers or availability.
 - If no project matches, say the team will share suitable options.
