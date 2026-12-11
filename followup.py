@@ -10,6 +10,14 @@ MODEL = "gemini-3.5-flash-lite"
 projects = pd.read_csv("data/projects.csv").fillna("")
 
 
+def get_key(name):
+    try:
+        import streamlit as st
+        return st.secrets[name]
+    except Exception:
+        return os.getenv(name)
+
+
 def matching_projects(area, budget_lakh, limit=2):
     found = projects[
         (projects["area"] == area) & (projects["price_min_lakh"] <= float(budget_lakh))
@@ -18,7 +26,7 @@ def matching_projects(area, budget_lakh, limit=2):
 
 
 def draft_message(lead, language="English"):
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    client = genai.Client(api_key=get_key("GEMINI_API_KEY"))
     first_name = str(lead["name"]).split()[0]
     matches = matching_projects(lead["area"], lead["budget_lakh"])
 
