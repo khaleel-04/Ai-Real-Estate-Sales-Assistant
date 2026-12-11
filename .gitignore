@@ -1,0 +1,6 @@
+.env
+chroma_db/
+__pycache__/
+data/leads.csv
+.vscode/
+.streamlit/secrets.toml

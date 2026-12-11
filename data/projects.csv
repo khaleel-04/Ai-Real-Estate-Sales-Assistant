@@ -1,0 +1,9 @@
+project_name,area,bhk_options,price_min_lakh,price_max_lakh,amenities,status,description,source
+SAMPLE Lakeview Heights,Hebbal,2;3,120,210,swimming pool;gym;clubhouse;covered parking,Ready to move,Apartments near the lake with good connectivity to the airport road and the ring road,sample
+SAMPLE Green Meadows,Whitefield,2;3;4,150,320,gym;park;children's play area;24x7 security,Under construction,Gated community close to tech parks and an upcoming metro station,sample
+SAMPLE Orchid Residency,Electronic City,1;2,45,85,covered parking;lift;power backup;security,Ready to move,Affordable apartments for working professionals near the IT corridor,sample
+SAMPLE Skyline Towers,Indiranagar,3;4,280,520,swimming pool;gym;clubhouse;concierge,Under construction,Premium high-rise apartments with city views close to cafes and metro,sample
+SAMPLE Palm Grove,Yelahanka,2;3,70,140,park;gym;clubhouse;rainwater harvesting,Ready to move,Spacious apartments in a quiet green neighbourhood near the airport,sample
+SAMPLE Urban Nest,HSR Layout,1;2;3,90,200,gym;terrace garden;covered parking;power backup,Under construction,Compact modern homes in a busy residential area with schools and restaurants nearby,sample
+SAMPLE Royal Enclave,Jayanagar,3;4,250,450,swimming pool;tennis court;clubhouse;24x7 security,Ready to move,Luxury apartments in an established neighbourhood with parks and hospitals nearby,sample
+SAMPLE Meadow Brook Plots,Devanahalli,plot,60,140,gated entry;park;wide roads,Open for sale,Residential plots near the airport and an upcoming business park,sample
