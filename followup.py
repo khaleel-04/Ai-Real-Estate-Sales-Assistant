@@ -10,6 +10,8 @@ load_dotenv()
 MODEL = "gemini-3.5-flash-lite"
 projects = pd.read_csv("data/projects.csv").fillna("")
 
+SIGN_OFF = {"English": "Sales team", "Hindi": "सेल्स टीम", "Kannada": "ಸೇಲ್ಸ್ ಟೀಮ್"}
+
 
 def get_key(name):
     try:
@@ -29,25 +31,28 @@ def greeting(language):
     return "Hi"
 
 
-def matching_projects(area, budget_lakh, limit=2):
+def matching_projects(area, budget_lakh, bhk, limit=2):
+    want = "plot" if str(bhk).lower().startswith("plot") else str(bhk).split()[0]
     found = projects[
         (projects["area"] == area) & (projects["price_min_lakh"] <= float(budget_lakh))
     ]
+    found = found[found["bhk_options"].astype(str).apply(lambda v: want in v.split(";"))]
     return found.head(limit)
 
 
 def draft_message(lead, language="English"):
     client = genai.Client(api_key=get_key("GEMINI_API_KEY"))
     first_name = str(lead["name"]).split()[0]
-    matches = matching_projects(lead["area"], lead["budget_lakh"])
+    matches = matching_projects(lead["area"], lead["budget_lakh"], lead["bhk"])
     greet = greeting(language)
+    sign_off = SIGN_OFF.get(language, "Sales team")
 
     if matches.empty:
-        project_text = "No project matches this area and budget exactly."
+        project_text = "No project matches this area, home type and budget exactly."
     else:
         project_text = "\n".join(
-            f"- {r['project_name']} in {r['area']}: {r['bhk_options']} BHK, "
-            f"{r['price_min_lakh']} to {r['price_max_lakh']} lakhs, {r['status']}"
+            f"- {r['project_name'].replace('SAMPLE ', '')} in {r['area']}: "
+            f"{r['bhk_options']} BHK, {r['price_min_lakh']} to {r['price_max_lakh']} lakhs, {r['status']}"
             for _, r in matches.iterrows()
         )
 
@@ -61,16 +66,17 @@ Projects you may mention (use ONLY these facts):
 {project_text}
 
 Rules:
-- Write the entire message in {language}.
-- For Hindi use Devanagari script, for Kannada use Kannada script. Do not write it in English.
+- Write the entire message in {language}. For Hindi use Devanagari script, for Kannada use Kannada script.
 - Start the message exactly with the greeting "{greet}" followed by the buyer's first name
   (write the name in the script of {language}), then a comma.
 - Never use Namaste, Namaskara, Assalamu alaikum or any other greeting than the one above.
-- Under 70 words, friendly and polite, no pressure.
-- Mention only the projects listed above. Never invent prices, offers or availability.
-- If no project matches, say the team will share suitable options.
+- Use short, simple, natural sentences, the way a friendly salesperson would type on WhatsApp.
+- Do not repeat the buyer's plans back to them.
+- Under 60 words. Friendly and polite, no pressure.
+- Mention only the projects listed above, with their names exactly as given. Never invent prices, offers or availability.
+- If no project matches, do not name any project. Say the team will share suitable options.
 - End with one clear question, such as a good time for a call or a site visit.
-- Sign off as "Sales team". No emojis.
+- Sign off with "{sign_off}". No emojis.
 Return only the message text."""
 
     response = client.models.generate_content(model=MODEL, contents=prompt)

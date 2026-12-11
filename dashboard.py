@@ -122,12 +122,25 @@ else:
         st.caption(f"Click the button to write the message in {language}.")
 
 
+
 # ---------- Trends ----------
+import altair as alt
+
 left, right = st.columns(2)
 with left:
     st.subheader("Leads by area")
-    st.bar_chart(df["area"].value_counts())
+    st.bar_chart(df["area"].value_counts(), color="#2F7D5B")
 with right:
     st.subheader("When buyers plan to buy")
     order = ["Within 1 month", "1-3 months", "3-6 months", "Just exploring"]
-    st.bar_chart(df["timeline"].value_counts().reindex(order).fillna(0))
+    counts = df["timeline"].value_counts().reindex(order).fillna(0).reset_index()
+    counts.columns = ["timeline", "leads"]
+    chart = (
+        alt.Chart(counts)
+        .mark_bar(color="#2F7D5B")
+        .encode(
+            x=alt.X("timeline:N", sort=order, title=None, axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("leads:Q", title=None),
+        )
+    )
+    st.altair_chart(chart)
